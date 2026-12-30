@@ -1,0 +1,72 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Касательные и секущие</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:16px;color:#17697F;margin:4px 0}
+.q{font-size:15px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input{font:inherit;padding:8px 10px;border:1px solid #E4E0D6;border-radius:10px;background:#fff}
+.fb{font-size:14px;margin-top:8px;display:none;background:#f4f2ec;border-radius:8px;padding:8px 10px}.fb.show{display:block}
+.ok{color:#2E7D5B;font-weight:600}.bad{color:#B8471C;font-weight:600}
+canvas{display:block;margin:0 auto;background:#fff;border:1px solid #E4E0D6;border-radius:12px}
+.score{font-size:14px;color:#5b6b73;margin:6px 0 12px}.score b{color:#17262D}</style></head>
+<body><header><h1>Касательные и секущие</h1><div class="sub">Свойства касательной, теорема о касательной и секущей, интерактив и задачи.</div></header>
+<main><div class="tabs" id="tabs"></div><div id="content"></div></main>
+<script>
+var tabs=document.getElementById('tabs'),content=document.getElementById('content');
+var tabsData=['Свойства','Интерактив','Задачи'];var cur=0;
+function renderTabs(){tabs.innerHTML='';tabsData.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.className=(i===cur?'on':'');b.onclick=function(){cur=i;render();};tabs.appendChild(b);});}
+function render(){renderTabs();var c=content;c.innerHTML='';
+ var W=480,H=400;
+ if(cur===0){var d=document.createElement('div');d.innerHTML='<h2>Свойства</h2>';
+  d.innerHTML+='<div class="card"><b>Касательная</b> пересекает окружность ровно в одной точке и перпендикулярна радиусу, проведённому в точку касания.</div>';
+  d.innerHTML+='<div class="card"><b>Теорема о касательной и секущей:</b> если из точки проведены касательная и секущая, то квадрат касательной равен произведению.secant и её внешней части.<div class="f">PT² = PA·PB</div></div>';
+  d.innerHTML+='<div class="card"><b>Две секущие:</b> PA·PB = PC·PD (произведения отрезков секущих равны).</div>';
+  c.appendChild(d);}
+ else if(cur===1){var d=document.createElement('div');d.innerHTML='<h2>Касательная и секущая: PT² = PA·PB</h2>';
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  var cx=240,cy=200,R=120;
+  // окружность
+  ctx.strokeStyle='#17262D';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+  // точка P справа
+  var px=420,py=200;
+  // секущая через центр: A и B на окружности
+  var ax=cx-R,ay=cy,bx=cx+R,by=cy;
+  // касательная: PT² = PA·PB = (px-ax)·(px-bx)
+  var PA=px-ax,PB=px-bx;var PT=Math.sqrt(PA*PB);
+  // точка касания T: перпендикуляр из T к OT; T на окружности, PT — касательная
+  // вычислим T: OT ⟂ PT, |OT|=R, |PT|=PT
+  var dOP=px-cx;var OT=Math.sqrt(dOP*dOP-R*R);
+  var tx=cx+R*R/dOP, ty=cy-R*Math.sqrt(dOP*dOP-R*R)/dOP;
+  ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(tx,ty);ctx.stroke();
+  ctx.strokeStyle='#17697F';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ax,ay);ctx.stroke();
+  ctx.fillStyle='#17262D';ctx.font='13px sans-serif';
+  ctx.fillText('P',px+6,py+4);ctx.fillText('T',tx+6,ty-6);ctx.fillText('A',ax-14,ay+4);ctx.fillText('B',bx+6,by+4);
+  ctx.fillStyle='#5b6b73';ctx.fillText('PT² = PA·PB = '+PA+'·'+PB+' = '+(PT*PT).toFixed(0),60,30);
+  ctx.fillStyle='#17697F';ctx.fillText('PT = '+PT.toFixed(1),60,50);
+  c.appendChild(d);}
+ else{var d=document.createElement('div');d.innerHTML='<h2>Задачи</h2>';
+  var T=[{q:'Касательная PT = 6, секущая PA = 4. Найдите PB.',a:9,u:'',sol:'PT² = PA·PB → 36 = 4·PB → PB = 9.'},
+   {q:'Две секущие: PA = 3, PB = 8, PC = 4. Найдите PD.',a:6,u:'',sol:'PA·PB = PC·PD → 24 = 4·PD → PD = 6.'},
+   {q:'Радиус 5, касательная из точки на расстоянии 13 от центра. Длина касательной?',a:12,u:'',sol:'PT² = d² − R² = 169 − 25 = 144 → PT = 12.'}];
+  var done=0;
+  T.forEach(function(t,i){var x=document.createElement('div');x.className='card';
+   x.innerHTML='<div class="q"><b>'+(i+1)+'.</b> '+t.q+'</div><div class="row"><input placeholder="ответ" size="8"><button>Проверить</button><button class="sol">Решение</button></div><div class="fb"></div>';
+   var inp=x.querySelector('input'),fb=x.querySelector('.fb'),btns=x.querySelectorAll('button');
+   btns[0].onclick=function(){var v=parseFloat(inp.value.replace(',','.'));if(isNaN(v)){fb.textContent='Введи число.';fb.classList.add('show');return;}
+    if(Math.abs(v-t.a)<0.01){fb.innerHTML='<span class="ok">Верно!</span> '+t.sol;done++;}
+    else{fb.innerHTML='<span class="bad">Неверно.</span> Правильный ответ: '+t.a+'. '+t.sol;}
+    fb.classList.add('show');};
+   btns[1].onclick=function(){fb.innerHTML='<b>Решение.</b> '+t.sol;fb.classList.add('show');};
+   d.appendChild(x);});
+  var sc=document.createElement('div');sc.className='score';sc.innerHTML='Решено: <b>'+done+'</b> из '+T.length;d.appendChild(sc);c.appendChild(d);}
+}
+render();
+</script></body></html>
